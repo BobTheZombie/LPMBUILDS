@@ -1,0 +1,40 @@
+#!/bin/bash
+# FFTW double-precision shared library required by Amarok
+NAME="fftw"
+VERSION="3.3.10"
+RELEASE="1"
+ARCH="${ARCH:-x86_64}"
+SUMMARY="Fast Fourier Transform in the West"
+URL="https://fftw.org/"
+LICENSE=("GPL-2.0-or-later")
+SOURCE=("https://www.fftw.org/fftw-${VERSION}.tar.gz")
+SHA256SUMS=("56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467")
+PATCHES=()
+REQUIRES=("glibc")
+BUILD_REQUIRES=("gcc" "make" "pkgconf")
+PROVIDES=("fftw3")
+CONFLICTS=()
+OBSOLETES=()
+RECOMMENDS=()
+SUGGESTS=()
+
+prepare() {
+    set -euxo pipefail
+    test -x "$SRCROOT/${NAME}-${VERSION}/configure"
+}
+build() {
+    set -euxo pipefail
+    local src="$SRCROOT/${NAME}-${VERSION}"
+    mkdir -p "$src/build"
+    cd "$src/build"
+    ../configure --prefix=/usr --libdir=/usr/lib \
+        --enable-shared --disable-static --enable-threads
+    make -j "${LPM_BUILD_JOBS:-$(nproc)}"
+}
+check() { :; }
+staging() {
+    set -euxo pipefail
+    make -C "$SRCROOT/${NAME}-${VERSION}/build" DESTDIR="$pkgdir" install
+    test -f "$pkgdir/usr/include/fftw3.h"
+    test -n "$(find "$pkgdir/usr/lib" -maxdepth 1 -name 'libfftw3.so*' -print -quit)"
+}
