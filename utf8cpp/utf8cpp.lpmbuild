@@ -1,0 +1,54 @@
+#!/bin/bash
+# UTF8-CPP 4.0.9: TagLib 2.x build dependency
+NAME="utf8cpp"
+VERSION="4.0.9"
+RELEASE="1"
+ARCH="${ARCH:-x86_64}"
+SUMMARY="Header-only C++ UTF-8 library"
+URL="https://github.com/nemtrif/utfcpp"
+LICENSE=("BSL-1.0")
+SOURCE=("https://github.com/nemtrif/utfcpp/archive/v${VERSION}/utfcpp-${VERSION}.tar.gz")
+SHA256SUMS=("397a9a2a6ed5238f854f490b0177b840abc6b62571ec3e07baa0bb94d3f14d5a")
+PATCHES=()
+REQUIRES=()
+BUILD_REQUIRES=("cmake" "ninja")
+PROVIDES=("utfcpp")
+CONFLICTS=()
+OBSOLETES=()
+RECOMMENDS=()
+SUGGESTS=()
+
+_utf8cpp_src() {
+    local dir
+    for dir in "$SRCROOT/${NAME}-${VERSION}" "$SRCROOT/utfcpp-${VERSION}"; do
+        if test -f "$dir/CMakeLists.txt"; then printf '%s\n' "$dir"; return 0; fi
+    done
+    echo "[ERROR] utf8cpp source tree not found" >&2
+    return 1
+}
+prepare() {
+    set -euxo pipefail
+    local src
+    src="$(_utf8cpp_src)"
+    rm -rf "$src/build"
+}
+build() {
+    set -euxo pipefail
+    local src
+    src="$(_utf8cpp_src)"
+    cmake -S "$src" -B "$src/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DUTF8CPP_ENABLE_TESTS=OFF
+    cmake --build "$src/build" --parallel "${LPM_BUILD_JOBS:-$(nproc)}"
+}
+check() { :; }
+staging() {
+    set -euxo pipefail
+    local src
+    src="$(_utf8cpp_src)"
+    DESTDIR="$pkgdir" cmake --install "$src/build"
+    test -f "$pkgdir/usr/include/utf8cpp/utf8.h"
+    test -f "$pkgdir/usr/share/utf8cpp/cmake/utf8cppConfig.cmake"
+}
