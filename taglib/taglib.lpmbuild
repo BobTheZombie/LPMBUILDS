@@ -1,0 +1,49 @@
+#!/bin/bash
+# TagLib 2.3.1 official release asset digest; ASF/MP4 enabled for Amarok
+NAME="taglib"
+VERSION="2.3.1"
+RELEASE="1"
+ARCH="${ARCH:-x86_64}"
+SUMMARY="TagLib audio metadata library"
+URL="https://taglib.org/"
+LICENSE=("LGPL-2.1-only" "MPL-1.1")
+SOURCE=("https://github.com/taglib/taglib/releases/download/v${VERSION}/taglib-${VERSION}.tar.gz")
+SHA256SUMS=("a19d90e6fd41d09a0281ec0fe762d51491d7a6ccffc923c4f7868c5e647ca230")
+PATCHES=()
+REQUIRES=("glibc" "zlib" "utf8cpp")
+BUILD_REQUIRES=("cmake" "ninja" "pkgconf" "zlib" "utf8cpp")
+PROVIDES=("libtag" "libtag_c")
+CONFLICTS=()
+OBSOLETES=()
+RECOMMENDS=()
+SUGGESTS=()
+
+prepare() {
+    set -euxo pipefail
+    test -f "$SRCROOT/${NAME}-${VERSION}/CMakeLists.txt"
+    rm -rf "$SRCROOT/${NAME}-${VERSION}/build"
+}
+build() {
+    set -euxo pipefail
+    local src="$SRCROOT/${NAME}-${VERSION}"
+    cmake -S "$src" -B "$src/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DBUILD_SHARED_LIBS=ON \
+        -DBUILD_TESTING=OFF \
+        -DBUILD_EXAMPLES=OFF \
+        -DBUILD_BINDINGS=ON \
+        -DWITH_ASF=ON \
+        -DWITH_MP4=ON \
+        -DWITH_ZLIB=ON
+    cmake --build "$src/build" --parallel "${LPM_BUILD_JOBS:-$(nproc)}"
+}
+check() { :; }
+staging() {
+    set -euxo pipefail
+    DESTDIR="$pkgdir" cmake --install "$SRCROOT/${NAME}-${VERSION}/build"
+    test -f "$pkgdir/usr/include/taglib/tag.h"
+    test -n "$(find "$pkgdir/usr/lib" -maxdepth 1 -name 'libtag.so*' -print -quit)"
+    test -f "$pkgdir/usr/lib/pkgconfig/taglib.pc"
+}
