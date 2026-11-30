@@ -1,9 +1,9 @@
 #!/bin/bash
 # LPM Linux / KDE Gear 26.08.3 - source-verified recipe.
-# Build dependency closure remains subject to validation on LPM.
+# Dependencies matched against upstream KDE Gear 26.08 CMake requirements.
 NAME="libktorrent"
 VERSION="26.08.3"
-RELEASE="1"
+RELEASE="2"
 ARCH="${ARCH:-x86_64}"
 SUMMARY="KDE Gear package: libktorrent"
 URL="https://apps.kde.org/"
@@ -13,10 +13,14 @@ SHA256SUMS=("cc9a3f42dedaa686cf0167305c28f009a5896e520207305a5d1957d5ce1dea2b")
 PATCHES=()
 REQUIRES=(
     "qt6-base"
-    "kcoreaddons6"
-    "kconfig6"
+    "karchive6"
+    "kcrash6"
     "ki18n6"
     "kio6"
+    "solid6"
+    "boost"
+    "gmp"
+    "openssl"
 )
 BUILD_REQUIRES=(
     "cmake"
@@ -24,8 +28,14 @@ BUILD_REQUIRES=(
     "pkgconf"
     "extra-cmake-modules"
     "qt6-base"
-    "qt6-declarative"
-    "qt6-svg"
+    "karchive6"
+    "kcrash6"
+    "ki18n6"
+    "kio6"
+    "solid6"
+    "boost"
+    "gmp"
+    "openssl"
 )
 PROVIDES=("${NAME}")
 CONFLICTS=()
@@ -45,6 +55,8 @@ build() {
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBDIR=lib \
         -DBUILD_TESTING=OFF \
+        -DUSE_CRYPTO_BACKEND=OpenSSL \
+        -DWITH_XFS=OFF \
         -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
     cmake --build "$src/build" --parallel "${LPM_BUILD_JOBS:-$(nproc)}"
 }
