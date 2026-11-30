@@ -1,10 +1,10 @@
 #!/bin/bash
 # LPM Linux - independent KDE application (outside KDE Gear release cadence)
 # Source version and SHA256 verified against KDE or distribution release metadata.
-# Dependency closure and compilation require LPM chroot validation.
+# Dependencies match upstream Amarok v3.3.3 CMake; LPM chroot build remains to be validated.
 NAME="amarok"
 VERSION="3.3.3"
-RELEASE="1"
+RELEASE="2"
 ARCH="${ARCH:-x86_64}"
 SUMMARY="KDE music player and collection manager"
 URL="https://apps.kde.org/amarok/"
@@ -16,29 +16,77 @@ REQUIRES=(
     "qt6-base"
     "qt6-declarative"
     "qt6-svg"
-    "kconfig6"
-    "kcoreaddons6"
-    "ki18n6"
-    "kio6"
-    "phonon-qt6"
+    "qt6-tools"
+    "glib2"
+    "gstreamer"
+    "gst-plugins-base"
     "taglib"
+    "fftw"
     "ffmpeg"
+    "karchive6"
+    "kcodecs6"
+    "kcolorscheme6"
+    "kconfig6"
+    "kconfigwidgets6"
+    "kcoreaddons6"
+    "kcrash6"
+    "kdbusaddons6"
+    "kdoctools6"
+    "kglobalaccel6"
+    "kguiaddons6"
+    "ki18n6"
+    "kiconthemes6"
+    "kcmutils6"
+    "kio6"
+    "knotifications6"
+    "kpackage6"
+    "solid6"
+    "kstatusnotifieritem6"
+    "ktexteditor6"
+    "ktextwidgets6"
+    "threadweaver6"
+    "kwidgetsaddons6"
+    "kwindowsystem6"
 )
 BUILD_REQUIRES=(
     "cmake"
     "ninja"
     "pkgconf"
     "extra-cmake-modules"
+    "gettext"
     "qt6-base"
     "qt6-declarative"
     "qt6-svg"
-    "kconfig6"
-    "kcoreaddons6"
-    "ki18n6"
-    "kio6"
-    "phonon-qt6"
+    "qt6-tools"
+    "glib2"
+    "gstreamer"
+    "gst-plugins-base"
     "taglib"
-    "gettext"
+    "fftw"
+    "karchive6"
+    "kcodecs6"
+    "kcolorscheme6"
+    "kconfig6"
+    "kconfigwidgets6"
+    "kcoreaddons6"
+    "kcrash6"
+    "kdbusaddons6"
+    "kdoctools6"
+    "kglobalaccel6"
+    "kguiaddons6"
+    "ki18n6"
+    "kiconthemes6"
+    "kcmutils6"
+    "kio6"
+    "knotifications6"
+    "kpackage6"
+    "solid6"
+    "kstatusnotifieritem6"
+    "ktexteditor6"
+    "ktextwidgets6"
+    "threadweaver6"
+    "kwidgetsaddons6"
+    "kwindowsystem6"
 )
 PROVIDES=("${NAME}")
 CONFLICTS=()
@@ -56,7 +104,15 @@ build() {
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBDIR=lib \
-        -DBUILD_TESTING=OFF
+        -DBUILD_TESTING=OFF \
+        -DWITH_DAAP=OFF \
+        -DWITH_MYSQL=OFF \
+        -DWITH_EMBEDDED_DB=OFF \
+        -DWITH_GPODDER=OFF \
+        -DWITH_IPOD=OFF \
+        -DWITH_LASTFM=OFF \
+        -DWITH_X11=OFF \
+        -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
     cmake --build "$src/build" --parallel "${LPM_BUILD_JOBS:-$(nproc)}"
 }
 check() { :; }
