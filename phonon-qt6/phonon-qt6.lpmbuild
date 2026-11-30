@@ -1,0 +1,60 @@
+#!/bin/bash
+# KDE Phonon 4.12.0 built only against Qt 6.
+# Standalone multimedia API; Amarok 3.3.3 itself uses GStreamer.
+NAME="phonon-qt6"
+VERSION="4.12.0"
+RELEASE="1"
+ARCH="${ARCH:-x86_64}"
+SUMMARY="Phonon multimedia abstraction library for Qt 6"
+URL="https://invent.kde.org/libraries/phonon"
+LICENSE=("LGPL-2.1-or-later")
+SOURCE=("https://download.kde.org/stable/phonon/${VERSION}/phonon-${VERSION}.tar.xz")
+SHA256SUMS=("3287ffe0fbcc2d4aa1363f9e15747302d0b080090fe76e5f211d809ecb43f39a")
+PATCHES=()
+REQUIRES=("qt6-base" "glib2")
+BUILD_REQUIRES=("cmake" "ninja" "pkgconf" "extra-cmake-modules" "qt6-base" "glib2")
+PROVIDES=("phonon4qt6" "phonon")
+CONFLICTS=()
+OBSOLETES=()
+RECOMMENDS=()
+SUGGESTS=()
+
+_phonon_src() {
+    local dir
+    for dir in "$SRCROOT/${NAME}-${VERSION}" "$SRCROOT/phonon-${VERSION}"; do
+        if test -f "$dir/CMakeLists.txt"; then printf '%s\n' "$dir"; return 0; fi
+    done
+    echo "[ERROR] Phonon source tree not found" >&2
+    return 1
+}
+prepare() {
+    set -euxo pipefail
+    local src
+    src="$(_phonon_src)"
+    rm -rf "$src/build"
+}
+build() {
+    set -euxo pipefail
+    local src
+    src="$(_phonon_src)"
+    cmake -S "$src" -B "$src/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DPHONON_BUILD_QT5=OFF \
+        -DPHONON_BUILD_QT6=ON \
+        -DPHONON_BUILD_DESIGNER_PLUGIN=OFF \
+        -DPHONON_BUILD_SETTINGS=OFF \
+        -DPHONON_BUILD_DOC=OFF \
+        -DPHONON_BUILD_DEMOS=OFF \
+        -DBUILD_TESTING=OFF
+    cmake --build "$src/build" --parallel "${LPM_BUILD_JOBS:-$(nproc)}"
+}
+check() { :; }
+staging() {
+    set -euxo pipefail
+    local src
+    src="$(_phonon_src)"
+    DESTDIR="$pkgdir" cmake --install "$src/build"
+    test -n "$(find "$pkgdir/usr/lib" -maxdepth 1 -name 'libphonon4qt6.so*' -print -quit)"
+}
